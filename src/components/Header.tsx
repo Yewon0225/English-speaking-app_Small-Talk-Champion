@@ -1,5 +1,6 @@
 import React from 'react';
 import { Volume2, VolumeX, ArrowLeft } from 'lucide-react';
+import { User } from 'firebase/auth';
 import { TotoAvatar } from './TotoAvatar';
 import { TabType } from '../types';
 
@@ -11,70 +12,46 @@ interface HeaderProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   onAvatarClick?: () => void;
+  user?: User | null;
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  currentTab,
   screenTitle,
   onBack,
   showBack = false,
   soundEnabled,
   onToggleSound,
   onAvatarClick,
+  user,
 }) => {
-  const getSubLabel = () => {
-    switch (currentTab) {
-      case 'learn':
-        return 'Learn';
-      case 'practice':
-        return 'Practice';
-      case 'review':
-        return 'Review';
-      case 'progress':
-        return 'Progress';
-      default:
-        return 'Learn';
-    }
-  };
-
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-amber-100/70 px-4 py-3 flex items-center justify-between shadow-2xs">
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 min-w-0">
         {showBack ? (
           <button
             onClick={onBack}
-            className="p-1.5 -ml-1 text-slate-700 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors"
+            className="p-1.5 -ml-1 text-slate-700 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
             aria-label="Go back"
           >
             <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
           </button>
         ) : null}
 
-        {/* Brand App Icon Badge */}
-        <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/80 flex flex-col items-center justify-center text-[8px] font-bold text-amber-800 shadow-2xs leading-none shrink-0">
-          <span className="text-[11px] leading-tight">👑</span>
-          <span className="text-[7px] scale-90 font-semibold tracking-tighter">STC</span>
-        </div>
-
-        {/* Title lockup */}
-        <div>
-          <div className="flex items-center gap-1">
-            <h1 className="text-sm font-bold text-slate-900 tracking-tight leading-tight">
-              {screenTitle || 'Small Talk Champion'}
+        {/* Title lockup (only shown for sub-screens with an explicit screenTitle) */}
+        {screenTitle ? (
+          <div className="min-w-0">
+            <h1 className="text-sm font-bold text-slate-900 tracking-tight leading-tight truncate">
+              {screenTitle}
             </h1>
-            {!screenTitle && <span className="text-xs">👑</span>}
           </div>
-          <div className="text-xs font-bold text-amber-600 leading-tight">
-            {screenTitle ? 'Unit Complete' : getSubLabel()}
-          </div>
-        </div>
+        ) : null}
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2 shrink-0">
         {/* Sound toggle pill */}
         <button
           onClick={onToggleSound}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-all border ${
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-all border cursor-pointer ${
             soundEnabled
               ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100/80'
               : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200/80'
@@ -93,14 +70,59 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </button>
 
-        {/* Toto Avatar Header button */}
-        <button
-          onClick={onAvatarClick}
-          className="rounded-full ring-2 ring-transparent hover:ring-amber-300 transition-all cursor-pointer"
-          aria-label="Toto Profile"
-        >
-          <TotoAvatar size="sm" />
-        </button>
+        {/* Google Account / Login Button */}
+        {user ? (
+          <button
+            type="button"
+            onClick={onAvatarClick}
+            className="relative rounded-full ring-2 ring-amber-300 hover:ring-amber-400 transition-all cursor-pointer shrink-0"
+            aria-label="Google Account"
+            title={user.displayName || user.email || 'Google Account'}
+          >
+            {user.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt={user.displayName || 'Profile'}
+                referrerPolicy="no-referrer"
+                className="w-8 h-8 rounded-full object-cover"
+              />
+            ) : (
+              <TotoAvatar size="sm" />
+            )}
+            <span
+              className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"
+              aria-hidden="true"
+            />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onAvatarClick}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 text-slate-700 text-xs font-bold shadow-2xs transition-all active:scale-95 cursor-pointer"
+            aria-label="Google 로그인"
+            title="Google 계정으로 로그인"
+          >
+            <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+              />
+            </svg>
+            <span>로그인</span>
+          </button>
+        )}
       </div>
     </header>
   );

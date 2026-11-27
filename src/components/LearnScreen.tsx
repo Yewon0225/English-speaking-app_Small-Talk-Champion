@@ -1,6 +1,5 @@
 import React from 'react';
 import { ShieldCheck, Compass, Volume2, Lock, Clock } from 'lucide-react';
-import { TotoAvatar } from './TotoAvatar';
 import { CrownBadge } from './CrownBadge';
 import { PhrasalVerbItem, UserProgress } from '../types';
 import { speakText } from '../utils/speech';
@@ -22,9 +21,6 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   onGoToReview,
   soundEnabled,
 }) => {
-  const currentStage = progress.completedVerbIds.length + 1;
-  const activeVerb = phrasalVerbs.find((v) => v.id === progress.activeVerbId) || phrasalVerbs[0];
-
   const handlePronounce = (e: React.MouseEvent, verb: string) => {
     e.stopPropagation();
     if (soundEnabled) {
@@ -34,33 +30,12 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-24">
-      {/* Privacy Notice Banner (Required by PRD) */}
-      <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3.5 flex items-start gap-3 shadow-2xs">
-        <div className="p-1.5 rounded-full bg-emerald-100/90 text-emerald-700 shrink-0 mt-0.5">
-          <ShieldCheck className="w-4 h-4 stroke-[2.3]" />
-        </div>
-        <p className="text-xs text-slate-700 leading-relaxed font-normal">
-          Your voice is processed to turn it into text and is{' '}
-          <strong className="font-semibold text-slate-900">not recorded or saved</strong>.
-        </p>
-      </div>
-
-      {/* Companion Toto Card */}
-      <div className="bg-gradient-to-r from-amber-50/90 via-white to-amber-50/50 border border-amber-200/70 rounded-3xl p-4 shadow-2xs relative overflow-hidden">
-        <div className="flex items-center gap-3.5">
-          <TotoAvatar size="lg" badge="medal" />
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="font-bold text-slate-900 text-sm">Companion Toto</span>
-              <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                5 MIN GOAL
-              </span>
-            </div>
-            <p className="text-xs text-slate-700 font-medium leading-snug">
-              “Ready for today’s 5-minute phrasal verb challenge? Let’s champion everyday talk!” 🌟
-            </p>
-          </div>
-        </div>
+      {/* Centered Small Talk Champion Logo above Today's Pathway */}
+      <div className="pt-4 pb-2 text-center flex flex-col items-center justify-center">
+        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center justify-center gap-2">
+          <span>Small Talk Champion</span>
+          <span className="text-2xl leading-none">👑</span>
+        </h1>
       </div>
 
       {/* Pathway Header */}
@@ -69,9 +44,6 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
           <Compass className="w-5 h-5 text-amber-600 stroke-[2.3]" />
           <h2 className="text-base font-extrabold text-slate-900 tracking-tight">Today’s Pathway</h2>
         </div>
-        <span className="bg-amber-100/80 text-amber-900 font-bold text-xs px-2.5 py-1 rounded-full flex items-center gap-1 border border-amber-200/60 shadow-2xs">
-          ⭐ Stage {Math.min(currentStage, 5)} of 5
-        </span>
       </div>
 
       {/* Pathway Roadmap List with S-Curve Road Visual */}
@@ -81,12 +53,11 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
 
         {phrasalVerbs.map((item, index) => {
           const isCompleted = progress.completedVerbIds.includes(item.id);
-          const isActive = item.id === progress.activeVerbId;
-          const isNext = item.id === progress.activeVerbId + 1 || (progress.completedVerbIds.length === index && !isActive);
-          const isUnlocked = isCompleted || isActive || isNext;
+          const isActive = item.id === progress.activeVerbId && !isCompleted;
+          const isNext = !isCompleted && !isActive && item.id === progress.activeVerbId + 1;
 
           if (isActive) {
-            // Stage 1 / Active Card - highlighted in rich amber with orange border and inner details
+            // Active Card - highlighted in rich amber with orange border and inner details
             return (
               <div
                 key={item.id}
@@ -180,7 +151,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
           }
 
           if (isNext) {
-            // Next card (Stage 2)
+            // Next card
             return (
               <div
                 key={item.id}
@@ -208,8 +179,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
             );
           }
 
-          // Stage 3 / Queue / Locked
-          const isQueue = index === 2;
+          // Queue / Locked
+          const isQueue = item.id === progress.activeVerbId + 2;
           return (
             <div
               key={item.id}
@@ -242,6 +213,17 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
             </div>
           );
         })}
+      </div>
+
+      {/* Privacy Notice Banner at the bottom of Home screen */}
+      <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3.5 flex items-start gap-3 shadow-2xs mt-2">
+        <div className="p-1.5 rounded-full bg-emerald-100/90 text-emerald-700 shrink-0 mt-0.5">
+          <ShieldCheck className="w-4 h-4 stroke-[2.3]" />
+        </div>
+        <p className="text-xs text-slate-700 leading-relaxed font-normal">
+          Your voice is processed to turn it into text and is{' '}
+          <strong className="font-semibold text-slate-900">not recorded or saved</strong>.
+        </p>
       </div>
     </div>
   );
